@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>書籍介紹｜PGY 館藏書目</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="top"><span>📚 佳里奇美醫院 教學研究組｜PGY 館藏書目</span><a href="index.html">← 全部書目</a></div>
+<div class="wrap" id="app"></div>
+<script src="data.js"></script>
+<script>
+const B = window.BOOKS, esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const id = new URLSearchParams(location.search).get('id');
+const k = B.findIndex(b => b.no === id), b = B[k], app = document.getElementById('app');
+if (!b) { app.innerHTML = '<p>找不到這本書，請回到 <a href="index.html">全部書目</a>。</p>'; }
+else {
+  document.title = b.ft + '｜PGY 館藏書目';
+  const sec = (t, x) => x ? `<details><summary>${t}</summary><div class="body">${esc(x)}</div></details>` : '';
+  const long = b.i.length > 260;
+  app.innerHTML = `
+<div class="hero">${b.c ? `<img class="cover" src="${b.c}" alt="封面">` : `<div class="nocover">${esc(b.t)}</div>`}<div>
+<h1>${esc(b.ft)}</h1>
+<div class="meta"><b>作者</b>｜${esc(b.a)}</div>
+${b.p ? `<div class="meta"><b>出版</b>｜${esc(b.p)}${b.y ? `（${esc(b.y)}）` : ''}</div>` : ''}
+${b.isbn && b.isbn !== '無' ? `<div class="meta"><b>ISBN</b>｜${esc(b.isbn)}</div>` : ''}
+</div></div>
+<div class="card"><h2>📖 內容簡介</h2>${b.i
+  ? `<div class="body ${long ? 'clamp' : ''}" id="intro">${esc(b.i)}</div>${long ? '<button class="more" id="more">看完整簡介 ▾</button>' : ''}`
+  : '<div class="empty">這本書目前查無線上簡介，歡迎直接到教學研究組翻閱。</div>'}</div>
+${sec('作者簡介', b.ai)}${sec('目次', b.toc)}
+<div class="loan">📌 館藏登錄號：<b>${b.no}</b><br>想借閱這本書，請洽教學研究組。</div>
+<div class="nav">${k > 0 ? `<a href="book.html?id=${B[k-1].no}">← 上一本</a>` : '<span></span>'}${k < B.length-1 ? `<a href="book.html?id=${B[k+1].no}">下一本 →</a>` : ''}</div>
+${b.src ? `<div class="note">書籍簡介資料來源：<a href="${b.src}" target="_blank" rel="noopener">三民網路書店</a></div>` : ''}`;
+  const m = document.getElementById('more');
+  if (m) m.onclick = () => { document.getElementById('intro').classList.remove('clamp'); m.remove(); };
+}
+</script></body></html>

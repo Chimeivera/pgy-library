@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PGY 館藏書目</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="top"><span>📚 佳里奇美醫院 教學研究組｜PGY 館藏書目</span></div>
+<div class="wrap">
+<h1>PGY 館藏書目</h1>
+<p class="sub">可用書名、作者、出版社或登錄號搜尋，點選書名查看書籍介紹。</p>
+<input id="q" class="search" type="search" placeholder="🔍 搜尋書名／作者／出版社／登錄號">
+<div class="chips" id="chips"></div>
+<div class="count" id="count"></div>
+<ul class="list" id="list"></ul>
+</div>
+<script src="data.js"></script>
+<script>
+const B = window.BOOKS, esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const batches = [...new Set(B.map(b => b.batch))].sort();
+let cur = 'all';
+const chips = document.getElementById('chips');
+function renderChips(){
+  chips.innerHTML = [['all','全部']].concat(batches.map(x => [x, x + ' 年入藏'])).map(([k,l]) =>
+    `<button class="chip ${cur===k?'on':''}" data-k="${k}">${l}</button>`).join('');
+}
+chips.onclick = e => { const k = e.target.dataset.k; if(!k) return; cur = k; renderChips(); render(); };
+const q = document.getElementById('q');
+q.value = new URLSearchParams(location.search).get('q') || '';
+q.oninput = render;
+function render(){
+  const s = q.value.trim().toLowerCase();
+  const r = B.filter(b => (cur==='all' || b.batch===cur) &&
+    (!s || [b.t, b.ft, b.a, b.p, b.no, b.isbn].join(' ').toLowerCase().includes(s)));
+  document.getElementById('count').textContent = `共 ${r.length} 本`;
+  document.getElementById('list').innerHTML = r.map(b => `<li><a href="book.html?id=${b.no}">${b.c ? `<img loading="lazy" src="${b.c}" alt="">` : '<div class="mini"></div>'}<div><div class="t">${esc(b.t)}</div><div class="a">${esc(b.a)}<br>${b.no}</div></div></a></li>`).join('');
+}
+renderChips(); render();
+</script></body></html>
